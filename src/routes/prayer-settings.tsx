@@ -12,6 +12,9 @@ function PrayerSettings() {
         <p className="mono" style={{ fontSize: 10, color: "var(--muted)", lineHeight: 1.6 }}>
           Only a Muazzin approved for that masjid can change its shared azaan and jamaath times.
         </p>
+        <p className="mono" style={{ fontSize: 10, color: "var(--muted)", lineHeight: 1.6 }}>
+          To adjust a time just for yourself, tap the pencil beside that prayer on the Home screen. Your change stays on this device.
+        </p>
         <Link to="/prayer" className="mono" style={{ display: "inline-block", color: "var(--gold)", fontSize: 10 }}>
           View your masjid timings →
         </Link>

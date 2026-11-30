@@ -34,3 +34,7 @@ To revoke access, set `active` to `false` or remove that access document. A Goog
 These rules are source code only. They have **not** been deployed to Firebase. Until the owner reviews and deploys them, the current Firestore rules remain in effect and the app cannot read or edit the cloud schedules.
 
 Phone numbers and precise user locations are not needed for this approval flow and should not be added to the public `masjids` collection.
+
+## Personal timing adjustments
+
+Any user can tap the pencil beside a prayer on the Home screen to adjust that timing on their device. Personal overrides are saved locally per masjid and do not write to Firestore or change anyone else's schedule. A user can choose **Use masjid time** to discard an override and return to the latest published timing. If the user has not made a local override, Muazzin updates appear automatically.
