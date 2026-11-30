@@ -4,7 +4,7 @@ android {
     namespace = "com.manzil.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.manzil.app"
+        applicationId "com.qarnov.manzil"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

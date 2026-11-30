@@ -5,7 +5,7 @@ import { TopBar } from "../components/TopBar";
 export const Route = createFileRoute("/more")({ component: More });
 
 const tools = [
-  { to: "/prayer-settings", icon: "🕌", name: "Set Prayer Timings", sub: "CUSTOMIZE IQAMAH PER MASJID" },
+  { to: "/prayer", icon: "🕌", name: "Prayer Timings", sub: "VIEW YOUR MASJID'S SCHEDULE" },
   { to: "/tasbih", icon: "📿", name: "Tasbih Counter", sub: "COUNT YOUR DHIKR" },
   { to: "/qibla", icon: "🧭", name: "Qibla Finder", sub: "DIRECTION TO MAKKAH" },
   { to: "/zakat", icon: "💰", name: "Zakat Calculator", sub: "CALCULATE YOUR ZAKAT" },
@@ -13,6 +13,7 @@ const tools = [
 ];
 const community = [
   { to: "/masjids", icon: "🕌", name: "Local Masjids", sub: "FIND & REGISTER NEARBY" },
+  { to: "/muazzin", icon: "📣", name: "Muazzin Mode", sub: "APPROVED MASJID SCHEDULE ACCESS" },
   { to: "/donate", icon: "❤️", name: "Donate", sub: "SADAQAH JARIYAH" },
 ];
 
@@ -73,11 +74,6 @@ function More() {
 
       <div className="label-mono">COMMUNITY</div>
       <Group items={community} />
-
-      <div className="label-mono">MASJID ADMIN</div>
-      <Group items={[
-        { to: "/muazzin", icon: "🕌", name: "Muazzin Mode", sub: "UPDATE AZAAN & IQAMAH" },
-      ]} />
 
       <div className="label-mono">APP</div>
       <Group items={[

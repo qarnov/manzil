@@ -1,13 +1,12 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { Geolocation } from "@capacitor/geolocation";
 import { TopBar } from "../components/TopBar";
 import {
-  getAllMasjids,
-  getStates,
   detectState,
   useSelectedMasjid,
+  useMasjidData,
 } from "../lib/masjids";
 
 export const Route = createFileRoute("/select-masjid")({ component: SelectMasjid });
@@ -31,8 +30,7 @@ async function currentPosition(): Promise<{ lat: number; lng: number }> {
 function SelectMasjid() {
   const navigate = useNavigate();
   const { masjid: selected, select } = useSelectedMasjid();
-  const all = useMemo(() => getAllMasjids(), []);
-  const states = useMemo(() => getStates(), []);
+  const { masjids: all, states } = useMasjidData();
 
   const [detecting, setDetecting] = useState(false);
   const [detectedState, setDetectedState] = useState<string | null>(null);

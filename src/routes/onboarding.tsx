@@ -6,13 +6,13 @@ import { Geolocation } from "@capacitor/geolocation";
 export const Route = createFileRoute("/onboarding")({ component: Onboarding });
 
 const languages = [
-  { code: "en", label: "English", sub: "Continue in English" },
-  { code: "kn", label: "ಕನ್ನಡ", sub: "Kannada" },
-  { code: "ml", label: "മലയാളം", sub: "Malayalam" },
+  { code: "en", label: "English", sub: "Continue in English", mark: "A" },
+  { code: "kn", label: "ಕನ್ನಡ", sub: "Kannada", mark: "ಕ" },
+  { code: "ml", label: "മലയാളം", sub: "Malayalam", mark: "അ" },
 ];
 
 function Onboarding() {
-  const [step, setStep] = useState<"lang" | "location">("lang");
+  const [step, setStep] = useState<"welcome" | "lang" | "location">("welcome");
   const [selected, setSelected] = useState<string>("en");
   const [locating, setLocating] = useState(false);
   const navigate = useNavigate();
@@ -54,18 +54,42 @@ function Onboarding() {
         minHeight: "100vh",
         background: "var(--page-bg)",
         color: "var(--ink)",
-        padding: "48px 24px 32px",
+        padding: step === "welcome" ? 0 : "calc(30px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))",
         display: "flex",
         flexDirection: "column",
       }}
     >
-      <div style={{ textAlign: "center", marginBottom: 32 }}>
-        <div style={{ fontFamily: "var(--font-arabic)", fontSize: 44, fontWeight: 700 }}>مَنْزِل</div>
-        <div style={{ fontFamily: "var(--font-body)", fontSize: 18, marginTop: 8 }}>Manzil</div>
-        <div className="mono" style={{ fontSize: 10, color: "var(--gold)", marginTop: 6, letterSpacing: 1.5 }}>
-          YOUR PEACEFUL HOME
-        </div>
-      </div>
+      {step === "welcome" ? (
+        <section className="welcome-screen">
+          <div className="welcome-art" aria-hidden="true">
+            <svg viewBox="0 0 220 220" role="presentation">
+              <circle className="welcome-orbit" cx="110" cy="110" r="96" />
+              <circle className="welcome-orbit-inner" cx="110" cy="110" r="80" />
+              <path className="welcome-arch" pathLength="1" d="M54 180V108a56 56 0 0 1 112 0v72" />
+              <path className="welcome-door" pathLength="1" d="M78 180v-65a32 32 0 0 1 64 0v65" />
+              <path className="welcome-star" d="m110 49 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" />
+              <circle className="welcome-spark" cx="48" cy="94" r="3" />
+              <circle className="welcome-spark welcome-spark-delay" cx="172" cy="94" r="3" />
+            </svg>
+          </div>
+          <div className="welcome-wordmark-arabic">مَنْزِل</div>
+          <div className="welcome-wordmark">MANZIL</div>
+          <h1 className="welcome-tagline">For the Ummah,<br /><span>of the Ummah.</span></h1>
+          <p className="welcome-copy">A shared home for prayer, Qur’an, duas and your masjid community.</p>
+          <button className="welcome-start" onClick={() => setStep("lang")}>
+            Get started <span aria-hidden="true">→</span>
+          </button>
+          <div className="welcome-footer mono">MADE WITH CARE · MADE FOR EVERYDAY WORSHIP</div>
+        </section>
+      ) : (
+        <>
+          <div style={{ textAlign: "center", marginBottom: 28 }}>
+            <div style={{ fontFamily: "var(--font-arabic)", fontSize: 40, fontWeight: 700 }}>مَنْزِل</div>
+            <div style={{ fontFamily: "var(--font-body)", fontSize: 16, marginTop: 4 }}>Manzil</div>
+            <div className="mono" style={{ fontSize: 9, color: "var(--gold)", marginTop: 6, letterSpacing: 1.2 }}>
+              FOR THE UMMAH · FROM THE UMMAH
+            </div>
+          </div>
 
       {step === "lang" ? (
         <>
@@ -80,6 +104,7 @@ function Onboarding() {
                 <button
                   key={l.code}
                   onClick={() => setSelected(l.code)}
+                  aria-pressed={active}
                   style={{
                     background: active ? "var(--ink)" : "var(--card)",
                     color: active ? "var(--card)" : "var(--ink)",
@@ -93,7 +118,25 @@ function Onboarding() {
                     fontFamily: "var(--font-body)",
                   }}
                 >
-                  <div>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: 44,
+                      height: 44,
+                      flex: "0 0 44px",
+                      borderRadius: 12,
+                      background: active ? "var(--gold)" : "var(--card-dark)",
+                      color: active ? "var(--ink)" : "var(--muted)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: 19,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {l.mark}
+                  </span>
+                  <div style={{ flex: 1, marginLeft: 12 }}>
                     <div style={{ fontSize: 20, fontWeight: 600 }}>{l.label}</div>
                     <div className="mono" style={{ fontSize: 10, marginTop: 4, color: active ? "var(--gold)" : "var(--muted)" }}>
                       {l.sub.toUpperCase()}
@@ -101,16 +144,20 @@ function Onboarding() {
                   </div>
                   <span
                     style={{
-                      width: 22,
-                      height: 22,
-                      borderRadius: "50%",
-                      border: `2px solid ${active ? "var(--gold)" : "var(--border)"}`,
+                      width: 24,
+                      height: 24,
+                      borderRadius: 8,
+                      border: `1px solid ${active ? "var(--gold)" : "var(--border)"}`,
+                      background: active ? "var(--gold)" : "transparent",
+                      color: "var(--ink)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
+                      fontSize: 14,
+                      fontWeight: 700,
                     }}
                   >
-                    {active && <span style={{ width: 10, height: 10, borderRadius: "50%", background: "var(--gold)" }} />}
+                    {active ? "✓" : ""}
                   </span>
                 </button>
               );
@@ -166,6 +213,8 @@ function Onboarding() {
           >
             Skip for now
           </button>
+        </>
+      )}
         </>
       )}
     </div>
