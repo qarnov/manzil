@@ -7,7 +7,21 @@ export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
   const { prayers, masjid } = useActivePrayers();
-  const next = useMemo(() => nextPrayer(prayers), [prayers]);
+  const isFriday = new Date().getDay() === 5;
+  const next = useMemo(() => {
+    const scheduled = isFriday && masjid?.jumuah
+      ? [
+          ...prayers,
+          {
+            name: "Jumu’ah",
+            azaan: masjid.jumuah.azaan,
+            iqamah: masjid.jumuah.iqamah ?? "—",
+            offset: 0,
+          },
+        ]
+      : prayers;
+    return nextPrayer(scheduled);
+  }, [prayers, isFriday, masjid?.jumuah]);
 
   return (
     <>
@@ -113,7 +127,7 @@ function Home() {
 
       <div className="label-mono" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <span>TODAY'S PRAYERS</span>
-        <Link to="/prayer-settings" className="mono" style={{ fontSize: 9, color: "var(--gold)" }}>EDIT IQAMAH →</Link>
+        <Link to="/prayer" className="mono" style={{ fontSize: 9, color: "var(--gold)" }}>VIEW ALL →</Link>
       </div>
       <div className="card" style={{ padding: 0, overflow: "hidden" }}>
         <div style={{
@@ -145,6 +159,33 @@ function Home() {
           );
         })}
       </div>
+
+      {isFriday && masjid?.jumuah && (
+        <>
+          <div className="label-mono">FRIDAY JUMU’AH</div>
+          <div className="card" style={{ padding: 0, overflow: "hidden" }}>
+            <div style={{
+              display: "grid", gridTemplateColumns: "1fr auto auto",
+              padding: "8px 16px", background: "var(--card-dark)",
+              borderBottom: "1px solid var(--border)", gap: 12,
+            }} className="mono">
+              <span style={{ fontSize: 9, color: "var(--muted)" }}>PRAYER</span>
+              <span style={{ fontSize: 9, color: "var(--muted)", width: 80, textAlign: "right" }}>AZAAN</span>
+              <span style={{ fontSize: 9, color: "var(--gold)", width: 80, textAlign: "right" }}>IQAMAH</span>
+            </div>
+            <div style={{
+              display: "grid", gridTemplateColumns: "1fr auto auto",
+              alignItems: "center", gap: 12, padding: "12px 16px", minHeight: 48,
+            }}>
+              <span style={{ fontFamily: "var(--font-body)", fontSize: 14, fontWeight: 600 }}>Jumu’ah</span>
+              <span className="mono" style={{ fontSize: 13, width: 80, textAlign: "right" }}>{masjid.jumuah.azaan}</span>
+              <span className="mono" style={{ fontSize: 11, width: 80, textAlign: "right", color: "var(--muted)" }}>
+                {masjid.jumuah.iqamah ?? "Not listed"}
+              </span>
+            </div>
+          </div>
+        </>
+      )}
 
 
       <div style={{ height: 24 }} />

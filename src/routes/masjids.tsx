@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { TopBar } from "../components/TopBar";
-import { getAllMasjids, getStates, detectState } from "../lib/masjids";
+import { detectState, useMasjidData } from "../lib/masjids";
 
 export const Route = createFileRoute("/masjids")({ component: LocalMasjids });
 
@@ -10,8 +10,7 @@ export const Route = createFileRoute("/masjids")({ component: LocalMasjids });
 const AFDHAL_EMAIL = "afaaqir@gmail.com";
 
 function LocalMasjids() {
-  const all = useMemo(() => getAllMasjids(), []);
-  const states = useMemo(() => getStates(), []);
+  const { masjids: all, states } = useMasjidData();
   const [filter, setFilter] = useState("all");
 
   // Register form

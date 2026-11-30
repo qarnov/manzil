@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 export type Prayer = { name: string; azaan: string; iqamah: string; offset: number };
 
 export const AZAAN_TIMES: Record<string, string> = {
-  Fajr: "5:04 AM",
-  Dhuhr: "12:31 PM",
-  Asr: "4:32 PM",
-  Maghrib: "6:47 PM",
-  Isha: "8:01 PM",
+  Fajr: "5:18 AM",
+  Dhuhr: "12:17 PM",
+  Asr: "3:34 PM",
+  Maghrib: "6:01 PM",
+  Isha: "7:16 PM",
 };
 
 export const PRAYER_NAMES = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
@@ -15,11 +15,11 @@ export const PRAYER_NAMES = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const
 export const OFFSET_OPTIONS = [5, 10, 15, 20] as const;
 
 const DEFAULT_OFFSETS: Record<string, number> = {
-  Fajr: 10,
-  Dhuhr: 10,
-  Asr: 10,
-  Maghrib: 10,
-  Isha: 10,
+  Fajr: 20,
+  Dhuhr: 43,
+  Asr: 15,
+  Maghrib: 7,
+  Isha: 20,
 };
 
 const STORAGE_KEY = "manzil.iqamah-offsets.v1";
@@ -35,7 +35,7 @@ function readOffsets(): Record<string, number> {
   }
 }
 
-// "5:04 AM" + minutes -> "5:14 AM"
+// "5:18 AM" + minutes -> "5:28 AM"
 function addMinutes(time: string, minutes: number): string {
   const m = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
   if (!m) return time;
@@ -51,7 +51,7 @@ function addMinutes(time: string, minutes: number): string {
   return `${nhh}:${String(nmm).padStart(2, "0")} ${nap}`;
 }
 
-// "5:04 AM" -> minutes since midnight (or null if unparseable)
+// "5:18 AM" -> minutes since midnight (or null if unparseable)
 export function toMinutes(time: string): number | null {
   const m = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
   if (!m) return null;

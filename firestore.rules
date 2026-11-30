@@ -1,0 +1,78 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasMasjidAccess(masjidId) {
+      return signedIn()
+        && isAssignedToMasjid(masjidId, request.auth.uid);
+    }
+
+    function isAssignedToMasjid(masjidId, uid) {
+      let accessPath = /databases/$(database)/documents/muazzinAccess/$(uid);
+      return exists(accessPath)
+        && get(accessPath).data.active == true
+        && get(accessPath).data.masjidId == masjidId;
+    }
+
+    function validClock(value) {
+      return value is string
+        && value.matches('^(0?[1-9]|1[0-2]):[0-5][0-9] (AM|PM)$');
+    }
+
+    function validPrayerTime(value) {
+      return value is map
+        && value.keys().hasAll(['azaan', 'iqamah'])
+        && value.keys().hasOnly(['azaan', 'iqamah'])
+        && validClock(value.azaan)
+        && validClock(value.iqamah);
+    }
+
+    function validJumuahTime(value) {
+      return value is map
+        && value.keys().hasAll(['azaan'])
+        && value.keys().hasOnly(['azaan', 'iqamah'])
+        && validClock(value.azaan)
+        && (!('iqamah' in value) || validClock(value.iqamah));
+    }
+
+    function validDailyTimes(times) {
+      return times is map
+        && times.keys().hasAll(['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'])
+        && times.keys().hasOnly(['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'])
+        && validPrayerTime(times.Fajr)
+        && validPrayerTime(times.Dhuhr)
+        && validPrayerTime(times.Asr)
+        && validPrayerTime(times.Maghrib)
+        && validPrayerTime(times.Isha);
+    }
+
+    function validScheduleUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['times', 'jumuah', 'updatedAt'])
+        && validDailyTimes(request.resource.data.times)
+        && (!('jumuah' in request.resource.data)
+          || validJumuahTime(request.resource.data.jumuah))
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // Schedule details are public app data. Only an approved Muazzin can update
+    // the schedule document for their assigned masjid. Client create/delete is
+    // disabled; new masjids are added by the project owner.
+    match /masjids/{masjidId} {
+      allow read: if true;
+      allow create, delete: if false;
+      allow update: if hasMasjidAccess(masjidId) && validScheduleUpdate();
+    }
+
+    // The signed-in user can check only their own approval record. Assignment
+    // records are created and revoked by the project owner in Firebase Console.
+    match /muazzinAccess/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+  }
+}
